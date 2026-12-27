@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>Eco Browser</title>
+<style>
+  body { width: 310px; margin: 20px; font: 14px/1.6 system-ui, sans-serif; color: #172e32; }
+  h1 { font-size: 20px; margin: 0; }
+  p { margin: 12px 0; overflow-wrap: anywhere; }
+  button { background: #096857; color: white; font: inherit; font-weight: 600; width: 100%; border-radius: 8px; padding: 9px; border: none; cursor: pointer; }
+  button:disabled { opacity: .55; }
+  #stop { background: #923827; margin-top: 8px; }
+  code { display: block; user-select: all; font-size: 13px; }
+  details { margin-top: 16px; }
+</style>
+<h1>Eco Browser</h1>
+<p id="status" role="status">检查连接中…</p>
+<p>授权后，本机 Agent 可以读取、截图和操作此标签页。切换文档或关闭标签页后需重新授权。</p>
+<button id="share" disabled>允许接管当前标签页</button>
+<button id="stop" hidden>断开接管</button>
+<details><summary>首次安装 · 查看扩展 ID</summary>
+<p>双击安装包中的 setup.cmd，按提示输入下方 ID。</p><code id="extensionId"></code></details>
+<script src="popup.js"></script>
+</html>
