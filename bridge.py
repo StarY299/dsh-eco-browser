@@ -175,7 +175,7 @@ def handle(message):
     if method == "initialize":
         version = params.get("protocolVersion")
         return {"protocolVersion": version if version in PROTOCOLS else PROTOCOLS[-1],
-                "capabilities": {"tools": {}}, "serverInfo": {"name": "eco-browser", "version": "0.1.0"}}
+                "capabilities": {"tools": {}}, "serverInfo": {"name": "eco-browser", "version": "0.2.0"}}
     if method == "ping":
         return {}
     if method == "tools/list":

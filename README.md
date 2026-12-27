@@ -1,24 +1,26 @@
 # Eco Browser for DSH
 
-让 DeepSeek Harness（DSH）在已经打开的 Edge 或 Chrome 中操作你授权的标签页。扩展使用 Manifest V3，本机助手提供 14 个 MCP 工具。支持 Windows 10/11，运行时只依赖 Python 3.10+ 标准库。
+让 DeepSeek Harness（DSH）在已经打开的 Edge 或 Chrome 中操作你授权的标签页。扩展使用 Manifest V3，本机助手提供 14 个 MCP 工具。Windows 10/11 x64 完整包自带运行环境，用户可以直接交给 DSH 安装。
 
-## 下载与安装
+## 交给 DSH 安装
 
-1. 在 [GitHub Releases](../../releases/latest) 下载完整安装包，解压到固定位置。先运行一次 DSH NEXT，让桌面端生成配置。用 `python --version` 确认本机有 Python 3.10 或更新版本。
-2. 在 Edge 地址栏打开 `edge://extensions`，Chrome 用 `chrome://extensions`。开启开发者模式，点击「加载解压缩的扩展」，选择包含 manifest.json 的 **extension** 文件夹。
-3. 点击扩展图标，展开「首次安装」并复制扩展 ID。双击 **setup.cmd**，粘贴 ID 后回车。脚本为当前 Windows 用户注册本机助手，并在发现 DSH 桌面配置时加上 MCP 插件。
-4. 回到已经登录的网页，点击扩展图标和「允许接管当前标签页」。工具栏显示 ON 后，在 DSH 中开启新对话。可以输入下面的验证指令。
+下载 [Windows 完整包](https://github.com/StarY299/eco-browser-mcp/releases/latest/download/eco-browser-mcp-windows-x64.zip)，在支持读取本地文件和执行命令的 DSH 桌面会话中附上 ZIP，发送这句话。
 
-> 使用 eco-browser 的 browser_targets 获取我共享的标签页，调用 browser_read 读取标题，只回复标题。
+> 请解压 Eco Browser，按包内 AGENTS.md 运行 setup.cmd 并配置当前 DSH。打开安装好的扩展目录，告诉我浏览器里要点哪里，授权后请读取当前网页标题验证连接。
 
-如果 DSH 尚未显示工具，可重新打开 DSH。切换电脑、浏览器扩展 ID 变化或移动扩展目录后，重新运行安装程序。每台机器使用自己的登录状态和本机注册信息。GitHub ZIP 采用开发者模式安装，浏览器商店分发另需审核。
+DSH 接受文件夹时，也可以将 ZIP 解压后把文件夹交给它。若 DSH 弹出安装权限请求，请核对 setup.cmd 和安装目录后允许本次安装。安装器将程序复制到当前用户的本机目录，计算扩展 ID 并注册浏览器助手。首次使用需要在浏览器完成以下操作。
+
+1. 打开 Edge 的 `edge://extensions` 或 Chrome 的 `chrome://extensions`，开启开发者模式，点击「加载解压缩的扩展」，选择 `%LOCALAPPDATA%\EcoBrowser\extension`。可将路径直接粘贴到文件夹选择框。
+2. 回到已登录的页面，在扩展图标中点击「允许接管当前标签页」。在 DSH 新对话里说“用 eco-browser 读一下当前标签页的标题”。首次加载工具时可重新打开 DSH。
+
+也可以手动解压 Windows 完整包并双击 setup.cmd。当前版本通过 GitHub Releases 分发。GitHub 页面中的 Source code 是开发者源码包。
 
 ## 安装位置和其他客户端
 
 本机助手保存在 %LOCALAPPDATA%\EcoBrowser。安装程序会在当前用户的 Edge 和 Chrome NativeMessagingHosts 下注册 org.ecowork.browser，浏览器只允许安装时指定的扩展 ID 启动助手。单机同时支持一个授权文档。使用其他浏览器配置前请先断开旧授权。
 
-- DSH 桌面版使用 DSH_HOME 指向的目录，默认取用户目录下的 .dsh。安装器只更新 profiles/desktop/cordis.patch.yml 里自己标记的段落，并首次备份原文件。
-- 自定义配置位置可用 `python setup.py 扩展ID --desktop "实际的 cordis.patch.yml 路径"`。仅生成配置并注册本机助手可加 `--register-only`。
+- DSH 桌面版使用 DSH_HOME 指向的目录，也会读取桌面端的安装位置记录，再回退到用户目录下的 .dsh。安装器只更新 profiles/desktop/cordis.patch.yml 里自己标记的段落，并首次备份原文件。
+- 自定义配置位置可用 `setup.cmd --desktop "实际的 cordis.patch.yml 路径"`。仅生成配置并注册本机助手可加 `--register-only`。
 - 支持 stdio 的客户端可合并安装目录生成的 mcp.json 中的 mcpServers 条目。DSH Web 可使用以下命令加载本机生成的配置。
 
 ```powershell
@@ -51,10 +53,12 @@ dsh web --patch "$env:LOCALAPPDATA\EcoBrowser\eco-browser.patch.yml"
 
 ## 测试和卸载
 
+开发者可在 Windows 使用 Python 3.10+ 运行 `python build.py` 构建完整包。脚本从 python.org 下载固定版本的嵌入式 Python，校验 SHA-256 并保留原版许可证。
+
 在源码目录运行 `python -B -m unittest discover -s tests -v`。集成测试额外需要 Node.js 22+ 和一个临时浏览器配置。先注册当前源码的扩展 ID。启动只含该扩展的临时 Edge，启用动态调试端口并打开空白页，然后在扩展工作线程运行期间执行 `node tests/edge-smoke.mjs 调试端口`。该测试只在本机测试页面执行授权、读写、点击、截图和断开。
 
-卸载时先点击断开，运行 `python setup.py --remove`，再从扩展管理页移除扩展。使用自定义桌面配置时传入安装时的 --desktop 路径。需要清理本机生成的文件时可删除 %LOCALAPPDATA%\EcoBrowser。
+卸载时先点击断开，运行 `setup.cmd --remove`，再从扩展管理页移除扩展。使用自定义桌面配置时传入安装时的 --desktop 路径。需要清理本机生成的文件时可删除 %LOCALAPPDATA%\EcoBrowser。
 
 ## English quick start
 
-Windows, Python 3.10+, Edge or Chrome. Extract the full release ZIP, load the extension/ folder in developer mode and copy the extension ID from the popup. Run setup.cmd with that ID. Start a DSH chat, authorize one HTTP(S) tab from the popup and call browser_targets. Generic MCP clients can use the locally generated mcp.json. Click Disconnect to end the session.
+Windows x64, Edge or Chrome. The release bundles its own Python runtime. Extract the full Windows ZIP, run setup.cmd and load the installed extension folder in developer mode. Start a DSH chat, authorize one HTTP(S) tab from the popup and call browser_targets. Generic MCP clients can use the locally generated mcp.json. Click Disconnect to end the session.

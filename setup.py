@@ -1,6 +1,7 @@
 """Register Eco Browser only for the current Windows user. Keep generated paths local."""
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -8,9 +9,37 @@ import shutil
 import sys
 from pathlib import Path
 
+SOURCES = Path(__file__).resolve().parent
+# The Windows embeddable runtime starts with a restricted import path.
+sys.path.insert(0, str(SOURCES))
 from bridge import HOST, STATE
 
-SOURCES = Path(__file__).resolve().parent
+
+def unpacked_id(directory):
+    """Chromium on Windows hashes the absolute path as UTF-16 code units."""
+    canonical = str(directory.resolve())
+    canonical = canonical[0].upper() + canonical[1:]
+    digest = hashlib.sha256(canonical.encode("utf-16le")).hexdigest()[:32]
+    return digest.translate(str.maketrans("0123456789abcdef", "abcdefghijklmnop"))
+
+
+def desktop_home():
+    if os.environ.get("DSH_HOME"):
+        return Path(os.environ["DSH_HOME"])
+    if os.environ.get("APPDATA"):
+        location = Path(os.environ["APPDATA"]) / "DSH NEXT/home/desktop-next-location.json"
+        if location.is_file():
+            value = json.loads(location.read_text(encoding="utf-8-sig")).get("home")
+            if value and Path(value).is_absolute():
+                return Path(value)
+    return Path.home() / ".dsh"
+
+
+def interpreter(directory):
+    bundled = directory / "runtime/python.exe"
+    return str(bundled) if bundled.is_file() else sys.executable
+
+
 REGISTRY = [rf"Software\{vendor}\NativeMessagingHosts\{HOST}"
             for vendor in (r"Microsoft\Edge", r"Google\Chrome")]
 BEGIN = "# BEGIN Eco Browser MCP"
@@ -18,7 +47,7 @@ END = "# END Eco Browser MCP"
 
 
 def configuration(directory):
-    return {"command": sys.executable, "args": ["-I", "-B", str(directory / "bridge.py")]}
+    return {"command": interpreter(directory), "args": ["-I", "-B", str(directory / "bridge.py")]}
 
 
 def overlay(directory):
@@ -65,7 +94,7 @@ def register(directory, extension_id):
     if extension_id:
         # Use the extension ID displayed on this computer, never the author's ID.
         wrapper = directory / "native.cmd"
-        command = f'@"{sys.executable}" -I -B -u "{directory / "bridge.py"}" native\r\n'
+        command = f'@"{interpreter(directory)}" -I -B -u "{directory / "bridge.py"}" native\r\n'
         wrapper.write_bytes(command.encode("mbcs"))
         data = {"name": HOST, "type": "stdio", "path": str(wrapper),
                 "description": "Eco Browser local connector",
@@ -92,7 +121,7 @@ def main():
     args = parser.parse_args()
     if sys.platform != "win32" or sys.version_info < (3, 10):
         parser.error("Requires Windows and Python 3.10+")
-    dsh = Path(os.environ.get("DSH_HOME") or Path.home() / ".dsh")
+    dsh = desktop_home()
     patch = args.desktop or dsh / "profiles" / "desktop" / "cordis.patch.yml"
     if args.remove:
         register(STATE, None)
@@ -100,12 +129,17 @@ def main():
             desktop_patch(patch, None)
         print("Registration removed. Remove the extension from the browser when finished.")
         return
-    ident = (args.extension_id or input("Extension ID / ID: ")).strip()
+    installed = STATE / "extension"
+    ident = args.extension_id.strip() if args.extension_id else unpacked_id(installed)
     if not re.fullmatch("[a-p]{32}", ident):
         parser.error("Copy the 32-letter extension ID from the popup")
     STATE.mkdir(parents=True, exist_ok=True)
     if SOURCES != STATE:
         shutil.copy2(SOURCES / "bridge.py", STATE / "bridge.py")
+        if (SOURCES / "runtime/python.exe").is_file():
+            shutil.copytree(SOURCES / "runtime", STATE / "runtime", dirs_exist_ok=True)
+        if not args.extension_id:
+            shutil.copytree(SOURCES / "extension", installed, dirs_exist_ok=True)
     register(STATE, ident)
     (STATE / "mcp.json").write_text(json.dumps({"mcpServers": {"eco-browser": configuration(STATE)}},
                                               indent=2), encoding="utf-8")
@@ -117,6 +151,8 @@ def main():
     else:
         print("Use the generated mcp.json or eco-browser.patch.yml in your client.")
     print("Local installation:", STATE)
+    if not args.extension_id:
+        print("Load unpacked in Edge or Chrome:", installed)
 
 
 if __name__ == "__main__":

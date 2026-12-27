@@ -1,11 +1,14 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-where py >nul 2>nul
-if errorlevel 1 (
-  python -B setup.py %*
-) else (
-  py -3 -B setup.py %*
-)
-if errorlevel 1 echo Setup failed. Check Python 3.10+ and the extension ID.
-pause
+if exist "runtime\python.exe" goto bundled
+where python >nul 2>nul
+if errorlevel 1 goto missing
+python -B setup.py %*
+exit /b %errorlevel%
+:bundled
+"runtime\python.exe" -B setup.py %*
+exit /b %errorlevel%
+:missing
+echo Download the complete Windows ZIP from GitHub Releases including runtime.
+exit /b 1

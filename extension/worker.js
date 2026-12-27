@@ -126,7 +126,7 @@ async function share() {
       clearTimeout(timer);
       const message = chrome.runtime.lastError?.message || '连接已关闭';
       disconnect(session);
-      reject(Error(message + ' 请使用扩展 ID 运行 setup.cmd。'));
+      reject(Error(message + ' 请让 DSH 检查安装目录和扩展 ID。'));
     });
     port.onMessage.addListener(async request => {
       if (current !== session) return;
