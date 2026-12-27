@@ -1,4 +1,4 @@
-# Eco Browser for DSH
+# dsh-eco-browser
 
 让 DSH 在你已经登录的 Edge 或 Chrome 标签页里读网页、填表、点按钮。**操作网页时，鼠标指针仍由你控制。**
 
@@ -12,7 +12,7 @@
 
 ## 怎么用？
 
-1. [下载 Windows 10/11 x64 完整包](https://github.com/StarY299/eco-browser-mcp/releases/latest/download/eco-browser-mcp-windows-x64.zip)，把 ZIP 交给能执行本机命令的 DSH 桌面端。包里自带 Python 运行环境。
+1. [下载 Windows 10/11 x64 完整包](https://github.com/StarY299/dsh-eco-browser/releases/latest/download/eco-browser-mcp-windows-x64.zip)，把 ZIP 交给能执行本机命令的 DSH 桌面端。包里自带 Python 运行环境。
 2. 发送下面这句话。如果 DSH 弹出安装授权提示，核对脚本和安装位置后允许本次安装。
 
    > 请解压 Eco Browser，按包内 AGENTS.md 运行 setup.cmd，配置当前 DSH，打开扩展目录并引导我加载扩展。
@@ -22,6 +22,6 @@
 
 ## 参与开发
 
-欢迎提交 [问题和建议](https://github.com/StarY299/eco-browser-mcp/issues)、参加 [功能讨论](https://github.com/StarY299/eco-browser-mcp/discussions)，或 [Fork 仓库](https://github.com/StarY299/eco-browser-mcp/fork) 后向 `main` 分支提交 [Pull Request](https://github.com/StarY299/eco-browser-mcp/pulls)。请写明改动、复现步骤和测试结果，示例中请隐去账号、密钥和个人网页内容。
+欢迎提交 [问题和建议](https://github.com/StarY299/dsh-eco-browser/issues)、参加 [功能讨论](https://github.com/StarY299/dsh-eco-browser/discussions)，或 [Fork 仓库](https://github.com/StarY299/dsh-eco-browser/fork) 后向 `main` 分支提交 [Pull Request](https://github.com/StarY299/dsh-eco-browser/pulls)。请写明改动、复现步骤和测试结果，示例中请隐去账号、密钥和个人网页内容。
 
 [14 个工具、配置、测试与卸载](GUIDE.md) · [隐私说明](PRIVACY.md) · [MIT 许可](LICENSE)
