@@ -105,7 +105,8 @@ async function execute(session, name, args) {
   const [result] = await chrome.scripting.executeScript({
     target: {tabId, documentIds: [documentId]}, func: operate, args: [name, {...args, target: String(tabId)}]
   });
-  if (result?.result === undefined) throw Error('Page operation failed. Check the selector and tab authorization.');
+  // Chromium can report an isolated-world exception as a null result.
+  if (result?.result == null) throw Error('Page operation failed. Check the element and tab authorization.');
   return result.result;
 }
 

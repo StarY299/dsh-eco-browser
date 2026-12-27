@@ -6,7 +6,7 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
-VERSION = "0.2.0"
+VERSION = "0.2.1"
 PYTHON = "3.14.11"
 SHA256 = "52b9775fe08eb7344068fb2ea161482cd78fdccbbe921603271cd60aaaec5964"
 ROOT = Path(__file__).resolve().parent

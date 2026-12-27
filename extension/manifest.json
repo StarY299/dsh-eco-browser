@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Eco Browser for DSH",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Share the current tab with your local MCP agent. Stop sharing from the toolbar.",
   "permissions": ["activeTab", "scripting", "nativeMessaging"],
   "action": {"default_popup": "popup.html", "default_title": "Eco Browser"},

@@ -15,7 +15,7 @@ async function js(t,expression){
  if(r.exceptionDetails) throw Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text);
  return r.result.value;
 }
-const server=http.createServer((req,res)=>{res.setHeader('Content-Type','text/html; charset=utf-8');res.end('<title>Eco Fixture</title><input id="name"><button id="go" onclick="document.title=document.querySelector(\'input\').value">Save</button>')});
+const server=http.createServer((req,res)=>{res.setHeader('Content-Type','text/html; charset=utf-8');res.end('<title>Eco Fixture</title><input id="name"><input type="password" id="pw" style="display:none"><button id="go" onclick="document.title=document.querySelector(\'input\').value">Save</button>')});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 try{
  const entries=await list();
@@ -44,10 +44,15 @@ try{
  if(!val(status).connected)throw Error('Not connected');
  const target=val(run(call('targets'))[0])[0].targetId;
  if(!run(call('read',{target:'unshared'}))[0].isError) throw Error('Unshared target was accepted');
+ // An exception in the isolated document can reach Chromium as a null result.
+ const blocked = run(call('fill', {target, selector: '#pw', text: 'rejected'}))[0];
+ if (!blocked.isError || await js(page, "document.querySelector('#pw').value.length") !== 0) {
+   throw Error('Expected a rejected password fill and an empty field');
+ }
  const results=run(call('fill',{target,selector:'#name',text:'Eco Working'}),call('click',{target,selector:'#go'}),call('eval',{target,expression:'document.title'}),call('screenshot',{target}));
  console.log(results.map(r=>r.content[0].type==='image'?r.content[0].data.length:r.content[0].text));
  if(val(results[2])!=='Eco Working'||results[3].content[0].type!=='image')throw Error('E2E failed');
  await js(worker,'disconnect(current)');
  if(val(run(call('status'))[0]).connected) throw Error('Disconnect failed');
  console.log('Browser smoke test passed');
-}finally{server.closeAllConnections();server.close();}
+}finally{server.close();server.closeAllConnections();}
